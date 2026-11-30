@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software in scientific work, cite this software entry and the specific version employed."
+type: software
+title: "vMAR.EQUDIF: C23 Mathematical Differential Systems and Interoperable API"
+authors:
+  - family-names: "More Valencia"
+    given-names: "Rubén Alexander"
+version: "0.4.0.dev1"
+license: MIT
+abstract: "Mathematical differential-equation integration, versioned C23 FFI, independent R-C23 verification, and applied linear dynamics."
