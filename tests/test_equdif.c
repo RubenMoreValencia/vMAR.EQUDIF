@@ -33,7 +33,7 @@ static void run_case(vmar_equdif_problem *p, vmar_equdif_method method,
 
 int main(void) {
     vmar_equdif_problem *p=NULL;
-    assert(vmar_equdif_api_version()==(0U<<16|2U));
+    assert(vmar_equdif_api_version()==(0U<<16|5U));
     assert(vmar_equdif_problem_euler("y'=xy",0,2,0.4,&p)==VMAR_EQUDIF_OK);
     run_case(p,VMAR_EQUDIF_EULER_EXPLICIT,8,2*exp(.4*.4/2),.03,8,0);
     assert(vmar_equdif_problem_euler("y'=y^2",0,1,.2,&p)==VMAR_EQUDIF_OK);

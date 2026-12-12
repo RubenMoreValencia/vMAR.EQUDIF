@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes as C
+import ctypes as ctypes
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -109,6 +110,52 @@ class Problem(_Owning):
         return cls(engine, ptr)
 
     @classmethod
+    def state_space(cls, engine: NativeLibrary, *, A, B, C, D, initial,
+                    t0: float, t1: float) -> "StateSpaceProblem":
+        """Construct x'=Ax+Bu(t), y=Cx+Du(t); caller supplies each input.
+
+        Matrices are nested row-major sequences. Their values and the initial
+        state are copied by C. EQUDIF does not schedule inputs or integrate
+        this family; callers may provide constants, interval values or a
+        validated signal provider and use vMAR for field integration.
+        """
+        def matrix(value, name):
+            try:
+                rows=[list(row) for row in value]
+            except TypeError as exc:
+                raise TypeError(f"{name} must be a rectangular matrix") from exc
+            if not rows or not rows[0] or any(len(row)!=len(rows[0]) for row in rows):
+                raise ValueError(f"{name} must be a nonempty rectangular matrix")
+            try:
+                flat=[float(item) for row in rows for item in row]
+            except (TypeError,ValueError) as exc:
+                raise TypeError(f"{name} entries must be numeric") from exc
+            return rows,len(rows),len(rows[0]),flat
+
+        ar,nx,nx2,af=matrix(A,"A")
+        br,nxb,nu,bf=matrix(B,"B")
+        cr,ny,nxc,cf=matrix(C,"C")
+        dr,nyd,nud,df=matrix(D,"D")
+        if nx!=nx2 or nxb!=nx or nxc!=nx or nyd!=ny or nud!=nu:
+            raise ValueError("matrix shapes must satisfy A(nx,nx), B(nx,nu), C(ny,nx), D(ny,nu)")
+        try:
+            x0=[float(v) for v in initial]
+        except (TypeError,ValueError) as exc:
+            raise TypeError("initial state must be a numeric sequence") from exc
+        if len(x0)!=nx:
+            raise ValueError("initial state length must equal nx")
+        arrays=[(ctypes.c_double*len(values))(*values) for values in (af,bf,cf,df,x0)]
+        ptr=ctypes.c_void_p()
+        engine._check(engine._dll.vmar_equdif_ffi_problem_state_space(
+            nx,nu,ny,arrays[0],arrays[1],arrays[2],arrays[3],t0,
+            arrays[4],t1,ctypes.byref(ptr)))
+        obj=StateSpaceProblem(engine,ptr)
+        obj._output_dimension=ny
+        obj._state_dimension=nx
+        obj._input_dimension=nu
+        return obj
+
+    @classmethod
     def from_formal(cls, engine: NativeLibrary, formal: FormalProblem) -> "Problem":
         if formal.family not in FAMILIES:
             raise ValueError(f"unsupported FormalProblem.v1 family: {formal.family!r}")
@@ -172,3 +219,36 @@ class Trajectory(_Owning):
     def states(self) -> list[State]:
         _, steps, _, _ = self.info()
         return [self.state(k) for k in range(steps+1)]
+
+
+class StateSpaceProblem(Problem):
+    """State-space model with explicit, caller-owned input samples."""
+
+    def _sample(self,state,input):
+        values=[float(v) for v in state]
+        controls=[float(v) for v in input]
+        if len(values)!=self._state_dimension:
+            raise ValueError("state dimension mismatch")
+        if len(controls)!=self._input_dimension:
+            raise ValueError("input dimension mismatch")
+        return ((C.c_double*self._state_dimension)(*values),
+                (C.c_double*self._input_dimension)(*controls))
+
+    def integrate(self, **_kwargs):
+        raise NotImplementedError(
+            "EQ-H01/H02 defines the field and output; integrate this family with vMAR"
+        )
+
+    def field(self, time: float, state, input) -> tuple[float, ...]:
+        source,control=self._sample(state,input)
+        result=(C.c_double*self._state_dimension)()
+        self._engine._check(self._engine._dll.vmar_equdif_ffi_state_space_field(
+            self._get(),time,source,control,result,self._state_dimension))
+        return tuple(result)
+
+    def output(self, time: float, state, input) -> tuple[float, ...]:
+        source,control=self._sample(state,input)
+        result=(C.c_double*self._output_dimension)()
+        self._engine._check(self._engine._dll.vmar_equdif_ffi_state_space_output(
+            self._get(),time,source,control,result,self._output_dimension))
+        return tuple(result)

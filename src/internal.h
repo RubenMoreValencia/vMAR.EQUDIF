@@ -25,7 +25,13 @@ typedef struct eq_expression {
     int root;
 } eq_expression;
 
-typedef enum eq_family { EQ_EULER, EQ_ORDER_N, EQ_EDITABLE } eq_family;
+typedef enum eq_family { EQ_EULER, EQ_ORDER_N, EQ_EDITABLE, EQ_STATE_SPACE } eq_family;
+
+typedef struct eq_state_space {
+    uint32_t nx, nu, ny;
+    double *a, *b, *c, *d;
+    double *initial;
+} eq_state_space;
 
 struct vmar_equdif_problem {
     eq_family family;
@@ -37,6 +43,7 @@ struct vmar_equdif_problem {
     double forcing;
     eq_expression euler_rhs;
     eq_expression functions[4]; /* a, b, c, g */
+    eq_state_space *state_space;
 };
 
 struct vmar_equdif_trajectory {
@@ -56,5 +63,9 @@ vmar_equdif_status eq_problem_field(const vmar_equdif_problem *problem,
                                     double x, const double *u, double *rate);
 vmar_equdif_status eq_editable_reference_check(
     const vmar_equdif_problem *problem, const char *reference);
+void eq_state_space_free(eq_state_space *state_space);
+vmar_equdif_status eq_state_space_field_input(
+    const vmar_equdif_problem *problem,const double *state,const double *input,
+    double *derivative);
 
 #endif

@@ -2,6 +2,15 @@
 
 This file summarizes research milestones, not automatic claims of universal mathematical correctness.
 
+## EQ-F5 — 0.5.0.dev1 (implementation candidate; DEH-vMAR EQ-H01/H02)
+
+- Added an additive MIMO linear state-space problem constructor with independent `nx`, `nu`, and `ny` dimensions.
+- Added explicit field `Ax + Bu` and output `Cx + Du` evaluation. Inputs are supplied by the caller for constant, interval, sampled, or provider-backed use.
+- Preserved `FormalProblem.v1` and FFI ABI 1.0; advertised the new state-space capability through a feature bit.
+- Kept integration of the new field with vMAR as an external consumer; EQUDIF adds no second state-space RK4 API or hard vMAR build dependency.
+- Added C, Python, installed-consumer, vMAR adapter, and independent base-R matrix-oracle acceptance materials.
+- EQ-F4 R evidence is a prerequisite because the supplied source ZIP did not include its acceptance receipts. This candidate does not claim release acceptance.
+
 ## EQ-F4 — 0.4.0.dev1 (publication candidate)
 
 - Added fixed applied oscillator/forcing bank with six scenarios and explicit physical-energy observables.

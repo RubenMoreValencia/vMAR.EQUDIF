@@ -1,4 +1,4 @@
-"""EQ-F4 applied linear dynamics; C23 remains the sole numerical integrator.
+"""EQ-F4 applied second-order dynamics using the historical EQUDIF C23 solver.
 
 Scientific observables (energy, forcing work, damping loss) are calculated
 from native, original-state trajectories. No ML loss is mislabeled as energy.

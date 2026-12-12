@@ -33,7 +33,11 @@ static vmar_equdif_status install_problem(const vmar_equdif_problem *src,
     return VMAR_EQUDIF_OK;
 }
 
-void vmar_equdif_problem_free(vmar_equdif_problem *p) { free(p); }
+void vmar_equdif_problem_free(vmar_equdif_problem *p) {
+    if (!p) return;
+    eq_state_space_free(p->state_space);
+    free(p);
+}
 
 uint32_t vmar_equdif_problem_dimension(const vmar_equdif_problem *p) {
     return p ? p->dimension : 0;
@@ -47,7 +51,10 @@ double vmar_equdif_problem_x1(const vmar_equdif_problem *p) {
 vmar_equdif_status vmar_equdif_problem_initial(const vmar_equdif_problem *p,
                                                 double *out, uint32_t cap) {
     if (!p || !out || cap < p->dimension) return VMAR_EQUDIF_INVALID_INPUT;
-    memcpy(out,p->initial,p->dimension*sizeof(double));
+    if (p->family==EQ_STATE_SPACE)
+        memcpy(out,p->state_space->initial,p->dimension*sizeof(double));
+    else
+        memcpy(out,p->initial,p->dimension*sizeof(double));
     return VMAR_EQUDIF_OK;
 }
 

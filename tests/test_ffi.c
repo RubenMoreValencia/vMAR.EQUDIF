@@ -11,7 +11,7 @@
 int main(void) {
     assert(vmar_equdif_ffi_abi_version()==(1u<<16));
     assert(vmar_equdif_ffi_kernel_api_version()==vmar_equdif_api_version());
-    assert(vmar_equdif_ffi_features()==63u);
+    assert((vmar_equdif_ffi_features()&127u)==127u);
     assert(vmar_equdif_ffi_pointer_width()==sizeof(void*)*8u);
     assert(vmar_equdif_ffi_problem_release(NULL)==VMAR_EQUDIF_INVALID_INPUT);
     void *p=NULL,*tr=NULL;

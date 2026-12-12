@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.21)
+project(equdif_installed_consumer LANGUAGES C)
+enable_testing()
+find_package(vmar_equdif 0.5.0 EXACT REQUIRED CONFIG)
+add_executable(equdif_state_space_consumer state_space_consumer.c)
+target_link_libraries(equdif_state_space_consumer PRIVATE vmar_equdif::vmar_equdif)
+set_target_properties(equdif_state_space_consumer PROPERTIES C_STANDARD 23 C_STANDARD_REQUIRED YES)
+add_test(NAME equdif_installed_state_space_consumer COMMAND equdif_state_space_consumer)

@@ -1,4 +1,22 @@
-# vMAR.EQUDIF — EQ-F4: integración matemática aplicada y publicación
+# vMAR.EQUDIF — EQ-F5: sistemas lineales de estado y entradas MIMO
+
+La candidata **0.5.0.dev1** amplía vMAR.EQUDIF con EQ-H01 y EQ-H02 según la Directiva DEH-vMAR 1.0. Conserva las familias EQ-F1–EQ-F4, `FormalProblem.v1` y la ABI FFI 1.0; añade el constructor nativo C23 para `x'=Ax+Bu(t), y=Cx+Du(t)`, con dimensiones independientes, matrices copiadas y operaciones separadas de campo y salida que reciben la entrada del consumidor. Esta entrada puede ser constante, por intervalos ZOH o suministrada por un proveedor validado. vMAR integra el campo; EQUDIF no duplica el integrador ni impone una dependencia obligatoria de compilación con vMAR.
+
+> **Estado:** Aceptación técnica de EQ-F4 y EQ-F5 aprobada en macOS: oráculos R independientes, CTest Release y con sanitizadores (9/9 cada uno), consumidor C instalado, consumidor de campo vMAR y Python (21/21). Se mantiene como candidata de desarrollo 0.5.0.dev1, no como versión estable. La integración en GitHub aún requiere revisar el diff y la procedencia.
+
+## EQ-F5 — contrato funcional inicial
+
+- `A(nx,nx)`, `B(nx,nu)`, `C(ny,nx)`, `D(ny,nu)` en orden por filas; dimensiones configurables dentro de los máximos publicados en el contrato.
+- El consumidor determina la entrada y la entrega en cada evaluación; para entradas ZOH, conserva la muestra de cada segmento durante todas las etapas del paso de integración.
+- `vmar_equdif_state_space_field()` evalúa `dx/dt`; `vmar_equdif_state_space_output()` evalúa `y`. No integran ni mutan estados.
+- EQUDIF no integra esta nueva familia; `examples/vmar_consumer/` demuestra el consumo del campo mediante `vmar_step`.
+- La FFI se mantiene en ABI 1.0; `VMAR_EQUDIF_FFI_STATE_SPACE` anuncia la capacidad aditiva. `FormalProblem.v1` no se altera.
+
+Para iniciar la secuencia desde Terminal en macOS, sigue cada fase en [ACEPTACION_EQ_F5.md](docs/ACEPTACION_EQ_F5.md); comienza comprobando los recibos de EQ-F4. No ejecutes el nuevo gate final mientras esa evidencia previa siga sin reconciliarse.
+
+---
+
+# Legado vMAR.EQUDIF — EQ-F4: integración matemática aplicada y publicación
 
 Implementación nativa e independiente de R para las fases **EQ-F2 (matemática validada), EQ-F3 (ABI y consumidores) y EQ-F4 (aplicaciones y publicación)** del ecosistema vMAR. Parte de los contratos aprobados en EQ-F1 y de la fuente `EQUDIF.DSNeuralRNAS_0.2.0.27_F20L33_HF1.zip`.
 
@@ -45,7 +63,7 @@ python examples/python/04_applied_dynamics.py --out-dir evidencia/EQ_F4 \
   2>&1 | tee evidencia/EQ_F4/12-python-aplicaciones.log
 ```
 
-Se esperan **16 pruebas Python** y el mensaje `EQ-F4 applied C23 export PASS: cases=6, states=3006`. La observación no requiere NumPy ni matplotlib; todos los resultados numéricos son reproducibles mediante la biblioteca C23.
+El conjunto Python completo contiene ahora **21 pruebas**: 9 del enlace F3, 7 de aplicaciones F4 y 5 de contratos nuevos F5. El ejemplo aplicado debe mostrar `EQ-F4 applied C23 export PASS: cases=6, states=3006`. La observación no requiere NumPy ni matplotlib; el modelo de estado F5 expone el campo y deja su integración a vMAR.
 
 Si `vMAR` ya tiene instalado su módulo Python `Differential`, se puede ejecutar opcionalmente:
 

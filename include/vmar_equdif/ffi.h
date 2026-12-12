@@ -18,7 +18,8 @@ enum {
     VMAR_EQUDIF_FFI_EDITABLE = 4u,
     VMAR_EQUDIF_FFI_RK4 = 8u,
     VMAR_EQUDIF_FFI_FIELD_COUNTERS = 16u,
-    VMAR_EQUDIF_FFI_FORMAL_V1 = 32u
+    VMAR_EQUDIF_FFI_FORMAL_V1 = 32u,
+    VMAR_EQUDIF_FFI_STATE_SPACE = 64u
 };
 
 typedef enum vmar_equdif_ffi_family {
@@ -69,6 +70,14 @@ int32_t vmar_equdif_ffi_problem_order_n(const char *equation,
 int32_t vmar_equdif_ffi_problem_editable(const char *a, const char *b,
     const char *c, const char *g, double x0, double y0, double dy0,
     double x1, const char *reference, void **out);
+/* EQ-H01/H02 additive surface; matrices/schedules are row-major and copied. */
+int32_t vmar_equdif_ffi_problem_state_space(uint32_t nx,uint32_t nu,uint32_t ny,
+    const double *a,const double *b,const double *c,const double *d,
+    double t0,const double *initial,double t1,void **out);
+int32_t vmar_equdif_ffi_state_space_field(const void *problem,double t,
+    const double *state,const double *input,double *derivative,uint32_t capacity);
+int32_t vmar_equdif_ffi_state_space_output(const void *problem,double t,
+    const double *state,const double *input,double *output,uint32_t capacity);
 int32_t vmar_equdif_ffi_problem_from_formal_v1(
     const vmar_equdif_formal_problem_v1 *formal, void **out);
 

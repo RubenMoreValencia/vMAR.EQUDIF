@@ -7,9 +7,13 @@
 extern "C" {
 #endif
 
-/* EQ-F2 experimental C23 API. The cross-language ABI is planned for EQ-F3. */
+/* C23 source API. Cross-language interoperability is defined by ffi.h. */
 #define VMAR_EQUDIF_API_VERSION_MAJOR UINT32_C(0)
-#define VMAR_EQUDIF_API_VERSION_MINOR UINT32_C(2)
+#define VMAR_EQUDIF_API_VERSION_MINOR UINT32_C(5)
+
+#define VMAR_EQUDIF_MAX_STATE_DIMENSION UINT32_C(128)
+#define VMAR_EQUDIF_MAX_INPUT_DIMENSION UINT32_C(64)
+#define VMAR_EQUDIF_MAX_OUTPUT_DIMENSION UINT32_C(64)
 
 typedef struct vmar_equdif_problem vmar_equdif_problem;
 typedef struct vmar_equdif_trajectory vmar_equdif_trajectory;
@@ -54,6 +58,32 @@ vmar_equdif_status vmar_equdif_problem_editable(
     const char *a, const char *b, const char *c, const char *g,
     double x0, double y0, double dy0, double x1,
     const char *reference, vmar_equdif_problem **out);
+
+/* EQ-H01/H02 state-space model:
+ *   x' = A*x + B*u(t), y = C*x + D*u(t).
+ * A/B/C/D are row-major and copied during the call. The matrix dimensions
+ * nx, nu and ny are independent. Inputs are supplied to
+ * field/output evaluation explicitly, so a caller may use constants, an
+ * interval schedule, or a validated provider without embedding its policy.
+ * EQUDIF does not integrate this new family; vMAR is the ecosystem integrator.
+ * All numeric inputs must be finite. Dimensions are bounded by the public
+ * VMAR_EQUDIF_MAX_* constants and documented memory limits. */
+vmar_equdif_status vmar_equdif_problem_state_space(
+    uint32_t nx, uint32_t nu, uint32_t ny,
+    const double *a, const double *b, const double *c, const double *d,
+    double t0, const double *initial, double t1, vmar_equdif_problem **out);
+
+/* Evaluate state derivative and observed output independently at time t.
+ * State/input are caller-owned; result buffers are caller-owned and no
+ * integration is performed. State/input capacities follow nx/nu. */
+vmar_equdif_status vmar_equdif_state_space_field(
+    const vmar_equdif_problem *problem, double t,
+    const double *state, const double *input,
+    double *derivative, uint32_t capacity);
+vmar_equdif_status vmar_equdif_state_space_output(
+    const vmar_equdif_problem *problem, double t,
+    const double *state, const double *input,
+    double *output, uint32_t capacity);
 
 void vmar_equdif_problem_free(vmar_equdif_problem *problem);
 

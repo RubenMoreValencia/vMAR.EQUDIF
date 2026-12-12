@@ -17,6 +17,7 @@ class NativeBindings(unittest.TestCase):
     def test_01_abi_and_features(self):
         self.assertEqual(self.engine.abi_version, (1, 0))
         self.assertEqual(self.engine.features & 63, 63)
+        self.assertTrue(self.engine.features & 64)
         self.assertIn(self.engine.pointer_width, (32, 64))
 
     def test_02_euler_ownership_and_state(self):

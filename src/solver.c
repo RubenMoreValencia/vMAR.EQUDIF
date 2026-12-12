@@ -16,6 +16,7 @@ vmar_equdif_status vmar_equdif_integrate(const vmar_equdif_problem *p,
                                          uint64_t steps,
                                          vmar_equdif_trajectory **out) {
     if (!p || !out) return VMAR_EQUDIF_INVALID_INPUT;
+    if (p->family==EQ_STATE_SPACE) return VMAR_EQUDIF_UNSUPPORTED_FAMILY;
     if (steps==0 || steps>100000) return VMAR_EQUDIF_INVALID_INPUT;
     if (p->family==EQ_EDITABLE && steps<4) return VMAR_EQUDIF_INVALID_INPUT;
     if ((p->family==EQ_EULER && method!=VMAR_EQUDIF_EULER_EXPLICIT) ||

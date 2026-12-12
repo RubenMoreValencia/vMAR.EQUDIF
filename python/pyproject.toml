@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vmar-equdif"
-version = "0.4.0.dev1"
-description = "C23-backed ODE kernel, FormalProblem.v1 adapter and reproducible applied dynamics for vMAR.EQUDIF"
+version = "0.5.0.dev1"
+description = "C23 differential problem contracts and MIMO state-space field API for vMAR.EQUDIF"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

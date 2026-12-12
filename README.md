@@ -1,4 +1,22 @@
-# vMAR.EQUDIF — EQ-F4: Applied Mathematical Dynamics and Publication
+# vMAR.EQUDIF — EQ-F5: Linear State-Space Systems and MIMO Inputs
+
+Candidate **0.5.0.dev1** implements EQ-H01 and EQ-H02 from DEH-vMAR 1.0. It preserves EQ-F1–EQ-F4, `FormalProblem.v1`, and FFI ABI 1.0 while adding a native C23 `x'=Ax+Bu(t), y=Cx+Du(t)` constructor with independent dimensions, copied matrices, and separate field/output evaluations that take input samples from the consumer. Inputs can be constant, zero-order-held by interval, or provided by a validated provider. vMAR integrates the field; EQUDIF does not duplicate the integrator or impose a mandatory build dependency on vMAR.
+
+> **Status:** EQ-F4 and EQ-F5 technical acceptance passed on macOS: independent R oracles, C23 Release and sanitizer CTest (9/9 each), installed C consumer, vMAR field consumer, and Python (21/21). This remains development candidate 0.5.0.dev1, not a stable release. GitHub integration still requires source diff and provenance review.
+
+## EQ-F5 — initial functional contract
+
+- Row-major `A(nx,nx)`, `B(nx,nu)`, `C(ny,nx)`, `D(ny,nu)` with independent dimensions bounded by the published limits.
+- The consumer determines and supplies each input sample; for zero-order-held inputs, it keeps the segment value fixed through every integration stage.
+- `vmar_equdif_state_space_field()` evaluates `dx/dt`; `vmar_equdif_state_space_output()` evaluates `y`. Neither integrates nor mutates state.
+- EQUDIF does not integrate the new family; `examples/vmar_consumer/` demonstrates consuming the field through `vmar_step`.
+- FFI remains ABI 1.0; `VMAR_EQUDIF_FFI_STATE_SPACE` advertises the additive feature. `FormalProblem.v1` is unchanged.
+
+Follow [ACEPTACION_EQ_F5.md](docs/ACEPTACION_EQ_F5.md) for the ordered macOS sequence, beginning by reconciling EQ-F4 receipts. Do not run the new final gate while that prerequisite remains unresolved.
+
+---
+
+# Legacy vMAR.EQUDIF — EQ-F4: Applied Mathematical Dynamics and Publication
 
 Native C23 implementation of the EQ-F2 mathematical contracts, extended in **EQ-F3** with a versioned FFI ABI, Python consumer and `FormalProblem.v1`, and in **EQ-F4** with applied systems, mathematical observables, an independent R oracle and publication materials. Based on the original R distribution `EQUDIF.DSNeuralRNAS_0.2.0.27_F20L33_HF1.zip`.
 

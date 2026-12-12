@@ -1,6 +1,6 @@
 # vMAR.EQUDIF — Guía de publicación controlada
 
-La carpeta de F4 es una **candidata reproducible de publicación**, no presupone que el repositorio remoto ya esté creado o actualizado.
+La carpeta fuente de EQ-F4 fue una **candidata reproducible de publicación**. La nueva EQ-F5/0.5.0.dev1 es una implementación candidata, no presupone que el repositorio remoto ya esté actualizado ni sustituye su historial Git.
 
 ## Contenido listo para conservar
 
@@ -19,7 +19,13 @@ La carpeta de F4 es una **candidata reproducible de publicación**, no presupone
 3. Comprobar `cmake --install` con un prefijo *stage* local; no instalar sobre el sistema del usuario.
 4. Comprobar que el ZIP y el futuro repositorio no contienen `.venv`, binarios generados, `build`, sesiones de R con datos sensibles, o rutas privadas.
 5. Publicar código, banco fijo, ejemplos, documentación y contrato; conservar evidencia auditada con SHA-256 por separado si se prefiere evitar binarios y rutas locales en GitHub.
-6. Etiquetar la publicación **después** de confirmar el cierre en macOS. La versión Python `0.4.0.dev1` identifica un candidato de desarrollo; una etiqueta estable requiere autorización del propietario.
+6. Etiquetar la publicación **después** de confirmar el cierre en macOS. Python `0.5.0.dev1` identifica esta candidata de desarrollo; una etiqueta estable requiere autorización del propietario.
+
+## Gate añadido EQ-F5
+
+- Reconciliar primero los recibos independientes R de EQ-F4. El ZIP fuente aportado para continuar contiene solo el `.gitkeep` de esa carpeta y no certifica su cierre.
+- Aceptar EQ-H01/H02 en C, FFI 1.0 aditiva, Python y oráculo matricial R; probar que vMAR integra el campo a través del consumidor externo. EQUDIF no duplica integración de sistemas de estado.
+- Comparar la carpeta candidata con el clon remoto exacto, revisar licencias/procedencia y preservar `.git`. Crear commit/tag/release solo después de los controles y la aprobación del mantenedor.
 
 ## Reglas de alcance
 

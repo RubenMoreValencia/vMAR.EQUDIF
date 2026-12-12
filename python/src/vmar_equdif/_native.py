@@ -10,7 +10,7 @@ from pathlib import Path
 
 ABI_MAJOR = 1
 ABI_MINOR = 0
-REQUIRED_FEATURES = 0x3F
+REQUIRED_FEATURES = 0x7F
 
 
 class LibraryNotFoundError(RuntimeError):
@@ -95,6 +95,11 @@ def _bind(lib: C.CDLL) -> None:
     signature("problem_euler", I32, B, D, D, D, P(V))
     signature("problem_order_n", I32, B, B, D, P(V))
     signature("problem_editable", I32, B, B, B, B, D, D, D, D, B, P(V))
+    DP = P(D)
+    signature("problem_state_space", I32, U32, U32, U32, DP, DP, DP, DP,
+              D, DP, D, P(V))
+    signature("state_space_field", I32, V, D, DP, DP, DP, U32)
+    signature("state_space_output", I32, V, D, DP, DP, DP, U32)
     signature("problem_from_formal_v1", I32, P(_FormalV1), P(V))
     signature("problem_info", I32, V, P(U32), P(D), P(D))
     signature("problem_copy_initial", I32, V, P(D), U32)

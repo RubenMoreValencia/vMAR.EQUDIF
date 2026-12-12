@@ -11,7 +11,8 @@ uint32_t vmar_equdif_ffi_kernel_api_version(void) {
 uint32_t vmar_equdif_ffi_features(void) {
     return VMAR_EQUDIF_FFI_EULER | VMAR_EQUDIF_FFI_ORDER_N |
         VMAR_EQUDIF_FFI_EDITABLE | VMAR_EQUDIF_FFI_RK4 |
-        VMAR_EQUDIF_FFI_FIELD_COUNTERS | VMAR_EQUDIF_FFI_FORMAL_V1;
+        VMAR_EQUDIF_FFI_FIELD_COUNTERS | VMAR_EQUDIF_FFI_FORMAL_V1 |
+        VMAR_EQUDIF_FFI_STATE_SPACE;
 }
 uint32_t vmar_equdif_ffi_pointer_width(void) {
     return (uint32_t)(sizeof(void *)*8u);
@@ -50,6 +51,25 @@ int32_t vmar_equdif_ffi_problem_editable(const char *a,const char *b,
         a,b,c,g,x0,y0,dy0,x1,reference,&p);
     if (st==VMAR_EQUDIF_OK) *out=p;
     return (int32_t)st;
+}
+
+int32_t vmar_equdif_ffi_problem_state_space(uint32_t nx,uint32_t nu,uint32_t ny,
+    const double *a,const double *b,const double *c,const double *d,
+    double t0,const double *initial,double t1,void **out) {
+    if (check_output(out)!=VMAR_EQUDIF_OK) return VMAR_EQUDIF_INVALID_INPUT;
+    vmar_equdif_problem *p=NULL;
+    vmar_equdif_status st=vmar_equdif_problem_state_space(nx,nu,ny,a,b,c,d,
+        t0,initial,t1,&p);
+    if (st==VMAR_EQUDIF_OK) *out=p;
+    return (int32_t)st;
+}
+int32_t vmar_equdif_ffi_state_space_field(const void *problem,double t,
+    const double *state,const double *input,double *derivative,uint32_t capacity) {
+    return (int32_t)vmar_equdif_state_space_field(problem,t,state,input,derivative,capacity);
+}
+int32_t vmar_equdif_ffi_state_space_output(const void *problem,double t,
+    const double *state,const double *input,double *output,uint32_t capacity) {
+    return (int32_t)vmar_equdif_state_space_output(problem,t,state,input,output,capacity);
 }
 
 int32_t vmar_equdif_ffi_problem_from_formal_v1(
